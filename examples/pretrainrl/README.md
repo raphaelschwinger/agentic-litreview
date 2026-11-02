@@ -1,8 +1,7 @@
 # Example: Pretraining in Deep Reinforcement Learning: A Review
 
 The configuration of the literature search behind the survey's Appendix A, ported from the paper's
-original scripts (search date 2026-09-29). It is meant to be read alongside the
-[blog post](../../README.md) and as a template for your own `review.yaml`.
+original scripts (search date 2026-09-29). Use it as a worked template for your own `review.yaml` (see the [main README](../../README.md)).
 
 | File | Contents |
 |---|---|
