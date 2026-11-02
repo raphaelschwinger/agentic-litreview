@@ -1,0 +1,91 @@
+# litreview project configuration. Paths are relative to this file.
+# Full reference: https://github.com/raphaelschwinger/agentic-litreview#configuration
+
+title: "TODO: title of the review"
+
+# Papers you already know. Records that match an entry are not screened again.
+bib: references.bib
+
+seeds:
+  # Seed papers: known-relevant papers. They drive snowballing and are the yardstick of every
+  # recall check. Every entry of this file is a seed; an arXiv URL / eprint or a DOI helps.
+  bib: seeds.bib
+  # Optional category per seed citekey (only used for counts).
+  categories: {}
+
+# The categories you sort included papers into (code: description). Leave empty for none.
+categories: {}
+#   A: "first kind of method"
+#   B: "second kind of method"
+
+search:
+  years: "2015-2026"
+  fields_of_study: "Computer Science"   # Semantic Scholar field filter, or null
+  openalex: false                       # also search OpenAlex (needs OPENALEX_API_KEY)
+  # Term groups, used as {name} in the queries. Syntax: + AND, | OR, "..." phrase, word* prefix.
+  blocks:
+    topic: '("TODO term" | "TODO other term")'
+    method: '("TODO method" | method*)'
+  queries:
+    main: "{topic} + {method}"
+
+snowball:
+  backward: true    # references of the seeds
+  forward: true     # papers citing the seeds
+
+prescreen:
+  # Conservative regex rules on title + abstract (case-insensitive). They only remove what is
+  # clearly out of scope; `litreview prescreen` reports how many seeds survive them (keep >= 95%).
+  year_min: null          # default: first year of search.years
+  require: {}
+  #   topic: "TODO|regex"
+  exclude: {}
+  #   off_topic: {match: "TODO", unless: "TODO"}
+  rescue_seed_links: 2    # no-abstract records pass if linked to >= N seeds
+  priority_score: 7.0     # tier 1 = score >= this (screen tier 1 first if you are short on time)
+  category_hints: {}      # code: regex, for a keyword-based category suggestion
+
+screening:
+  backend: agent          # agent: your coding agent writes the decisions | jev: TypeSafe Jev on OpenRouter
+  instructions: criteria.md
+  batch_size: 100
+  # Criterion codes the screener gives for exclusions. Codes starting with E are hard exclusions.
+  criteria: {}
+  #   I1: "inclusion criterion 1 not met"
+  #   E1: "exclusion criterion 1 applies"
+  # Yes/no questions every include must pass (stage B). `criterion`: code for a "no".
+  include_test: {}
+  #   method:
+  #     question: "Does the paper propose or study TODO?"
+  #     yes: "..."
+  #     no: "..."
+  #     criterion: I2
+  category_none_criterion: null
+  safety_net_title: null  # regex: a stage-B exclusion of a matching title becomes `maybe`
+  jev:
+    model: "~typesafe/jev-latest"
+    workers: 8
+
+selection:
+  # Optional: keep only includes at these venues or with enough citations per year.
+  enabled: false
+  citations_per_year: 10
+  venues: {}
+  #   NeurIPS: {dblp: ["conf/nips/"], pattern: 'neural information processing systems|\bneurips\b'}
+
+graph:
+  core_target: 130
+  missing_min_cites: 10
+
+extraction:
+  backend: agent
+  # Table columns with a fixed vocabulary. {option} is replaced by the option's meaning.
+  columns: {}
+  #   dataset:
+  #     question: "Does the paper evaluate on {option}?"
+  #     options:
+  #       imagenet: {label: ImageNet, meaning: "the ImageNet dataset"}
+  seed_reference: null    # CSV with your own answers for the seeds (column `key` + column names)
+
+outputs:
+  latex_macros: null      # e.g. ../paper/sections/search-counts.tex

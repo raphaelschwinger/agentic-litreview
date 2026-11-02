@@ -1,0 +1,380 @@
+# The configuration of the literature search for the survey
+# "Pretraining in Deep Reinforcement Learning: A Review" (search date 2026-09-29), ported from the
+# paper's scripts. Place this folder inside the paper repository (e.g. litsearch/) so the relative
+# paths below point to its bibliography. seeds.bib holds the 75 papers of the survey's method tables.
+title: 'Pretraining in Deep Reinforcement Learning: A Review'
+bib: ../../references.bib
+seeds:
+  bib: seeds.bib
+  categories: {}
+categories:
+  PR: pretrained representation / visual encoder used by the agent
+  PT: pretrained transition, dynamics or world model used by the agent
+  PRM: pretrained reward model (from demonstrations, preferences or foundation models)
+  PP: pretrained policy, value function, skills, VLA or generalist agent
+search:
+  years: 2015-2026
+  fields_of_study: Computer Science
+  openalex: false
+  blocks:
+    rl: ("reinforcement learning" | "RL agent" | "RL agents" | "deep RL" | "visuomotor control" | "policy learning"
+      | "robot learning")
+    pretrain: (pretrain* | "pre-trained" | "pre-training" | "pre-train" | "foundation model" | "foundation models"
+      | "large-scale data" | "offline data" | "internet video" | "internet videos" | "human video" | "human videos"
+      | "passive data" | "action-free")
+    comp_PR: (representation | representations | encoder | encoders | "visual features" | "visual backbone" | embedding
+      | embeddings)
+    comp_PT: ("world model" | "world models" | "dynamics model" | "dynamics models" | "transition model" | "video
+      prediction" | "model-based")
+    comp_PRM: ("reward model" | "reward models" | "reward function" | "reward functions" | "reward learning" | "reward
+      shaping" | preference* | "inverse reinforcement learning" | "vision-language model" | "vision-language models")
+    comp_PP: ("policy pretraining" | "pretrained policy" | "pretrained policies" | "behavior prior" | "behavioral
+      prior" | skill | skills | "offline-to-online" | "offline reinforcement learning" | "imitation learning" |
+      "behavior cloning" | "behavioral cloning" | "decision transformer" | "generalist agent" | "vision-language-action")
+  queries:
+    PR: '{pretrain} + {rl} + {comp_PR}'
+    PT: '{pretrain} + {rl} + {comp_PT}'
+    PRM: '{pretrain} + {rl} + {comp_PRM}'
+    PP: '{pretrain} + {rl} + {comp_PP}'
+    URL: ("unsupervised reinforcement learning" | "reward-free pretraining" | "reward-free pre-training" | "task-agnostic
+      pretraining" | "unsupervised skill discovery") + {rl}
+    O2O: ("offline-to-online" | "offline to online" | "online fine-tuning" | "online finetuning") + {rl}
+    VLA: ("vision-language-action" | "VLA model" | "VLA models" | "generalist robot policy" | "generalist robot
+      policies") + {rl}
+    VIDEO: ("learning from videos" | "learning from video" | "action-free videos" | "latent action" | "latent actions"
+      | "inverse dynamics model") + {rl}
+prescreen:
+  year_min: 2015
+  require:
+    A2: reinforcement learning|\b(deep |offline |online |model-based |inverse )?RL\b|policy (learning|optimi[sz]ation|gradient)|visuo-?motor|robot(ic)?
+      (learning|manipulation|control)|imitation learning|behaviou?r(al)? cloning|continuous control|sequential decision|decision[-
+      ]making|embodied (agent|ai)|\batari\b|deepmind control|meta-?world|mujoco|minecraft|motor control|manipulat|\bagents?\b|world
+      models?|interactive environments?|robot(ic)?s? (polic|control|transformer)
+    A3: pre-?train|foundation models?|large-scale (data|dataset|video|robot|pre)|internet(-scale)? (data|video)|(human|egocentric|youtube|in-the-wild|unlabell?ed)
+      videos?|passive (data|video|observation)|action-free|actionless|action-less|unsupervised (rl|reinforcement|skill|pre)|reward-free|task-agnostic|prior
+      (data|experience)|offline-to-online|offline to online|vision-language-action|\bvlas?\b|(pretrained|large)
+      vision-language|latent actions?|inverse dynamics|learning from (videos?|observations? alone)|(reuse|reusing|leverag\w*)
+      (prior|offline|existing) (data|policies|knowledge)|demonstrations?|imitation|inverse reinforcement|preferences?|reward
+      (learning|model)|offline (rl|reinforcement|data|dataset)|sequence model|unsupervised|self-supervised|intrinsic
+      (reward|motivation)|auxiliary tasks|(large )?language models?|\bllms?\b|vision-language|\bvlms?\b|multi-?task|generalist|transfer|(?s:(?=.*offline
+      (rl|reinforcement|data|dataset|pre))(?=.*(online (fine-?tun|interaction|rl|reinforcement|training|learning|adaptation)|fine-?tun)))
+  exclude:
+    A4:
+      match: language models?\b|\bllms?\b|rlhf|instruction[- ]tun|chatbot|alignment|question answering|reasoning|text
+        generation|summari[sz]ation
+      unless: robot|manipulat|locomot|navigat|atari|video games?|\bgames?\b|continuous control|control tasks?|embodied|driving|mujoco|minecraft|visuo-?motor|dexterous|grasp|meta-?world|deepmind
+        control|procgen|crafter|nethack|habitat|simulat
+  rescue_seed_links: 2
+  priority_score: 7.0
+  category_hints:
+    PR: representation|encoder|visual (feature|backbone)|embedding
+    PT: world model|dynamics model|transition model|video prediction|model-based
+    PRM: reward (model|function|learning|shaping)|preference|inverse reinforcement
+    PP: polic(y|ies)|skill|behaviou?r (prior|cloning)|imitation|offline-to-online|decision transformer|vision-language-action|\bvla
+screening:
+  backend: jev
+  instructions: criteria.md
+  batch_size: 150
+  criteria:
+    I1: downstream task is not deep RL / policy learning for sequential decision making
+    I2: no dedicated pretraining phase on prior data followed by reuse
+    I3: no policy is learned (e.g. LLM only as high-level planner)
+    E1: self-supervised / auxiliary losses only jointly with RL
+    E2: only online planning in a pretrained model, no learned policy or value
+    E3: LLM RL fine-tuning / RLHF / reasoning for text tasks or text-only agents
+    E4: survey, review, position paper, or benchmark/dataset without a pretraining method or study
+    E5: not deep RL / not sequential decision making, or RL only as a tool in an unrelated domain
+  include_test:
+    prior_data:
+      question: Is that component trained on prior data in a separate phase BEFORE the downstream task is optimized?
+        Unsupervised / reward-free pretraining and frozen pretrained foundation models count.
+      'yes': 'separate pretraining phase on prior data: images, videos, demonstrations, offline trajectories, preferences,
+        reward-free exploration, or a pretrained foundation model (CLIP, VLM, LLM, VLA)'
+      'no': everything is trained on the target task only (e.g. a new offline RL, IRL or imitation algorithm trained
+        on the task's own data, or online RL with demonstrations)
+      criterion: I2
+    reuse:
+      question: Is the pretrained component then reused for a downstream policy (frozen, fine-tuned with RL or BC,
+        a policy learned in imagination, a reward for RL, or a pretrained policy deployed zero-shot)?
+      'yes': a downstream policy is learned or deployed with the pretrained component
+      'no': 'no downstream policy: evaluated offline on the same data only, perception metrics only, or pure planning
+        without a learned policy'
+      criterion: I3
+  category_none_criterion: I2
+  safety_net_title: pre-?train|foundation model|vision-language-action|\bvlas?\b|large-scale|internet|human videos?|offline-to-online|world
+    foundation
+  jev:
+    model: ~typesafe/jev-latest
+    workers: 8
+    'yes': 0.6
+    'no': 0.4
+    min_category_confidence: 0.3
+selection:
+  enabled: true
+  citations_per_year: 10
+  consider_maybe: false
+  venues:
+    NeurIPS:
+      dblp:
+      - conf/nips/
+      pattern: neural information processing systems|\bneurips\b|\bnips\b
+    ICML:
+      dblp:
+      - conf/icml/
+      pattern: international conference on machine learning|\bicml\b
+    ICLR:
+      dblp:
+      - conf/iclr/
+      pattern: international conference on learning representations|\biclr\b
+    RLC:
+      dblp:
+      - journals/rlj/
+      - conf/rlc/
+      pattern: reinforcement learning conference|reinforcement learning journal|\brlj\b|\brlc\b
+    TMLR:
+      dblp:
+      - journals/tmlr/
+      pattern: trans(actions|\.)? (on )?mach(ine|\.)? learn(ing|\.)? res(earch|\.)?|\btmlr\b
+    CoRL:
+      dblp:
+      - conf/corl/
+      pattern: conference on robot learning|\bcorl\b
+    RSS:
+      dblp:
+      - conf/rss/
+      pattern: 'robotics: science and systems|\brss\b'
+    ICRA:
+      dblp:
+      - conf/icra/
+      pattern: international conference on robotics and automation|\bicra\b
+graph:
+  core_target: 130
+  global_top: 20
+  min_cluster: 5
+  resolution: 3.0
+  early_cohort: 2020
+  missing_min_cites: 10
+extraction:
+  backend: jev
+  batch_size: 10
+  threshold: 0.8
+  seed_reference: seed_reference.csv
+  columns:
+    rl_algorithm:
+      question: In the paper's experiments, is the downstream policy learned or fine-tuned with {option}?
+      options:
+        ppo:
+          label: PPO
+          meaning: PPO or a variant (DD-PPO, APPO, MAPPO)
+        trpo:
+          label: TRPO/NPG
+          meaning: TRPO or natural policy gradient (NPG, DAPG)
+        a2c:
+          label: A2C/A3C
+          meaning: advantage actor-critic (A2C, A3C, IMPALA)
+        sac:
+          label: SAC
+          meaning: Soft Actor-Critic (incl. RAD-SAC, CURL-SAC)
+        td3:
+          label: TD3/DDPG
+          meaning: TD3 or DDPG
+        drq:
+          label: DrQ
+          meaning: DrQ or DrQ-v2
+        dqn:
+          label: DQN
+          meaning: DQN or a variant (Rainbow, SPR, Double DQN)
+        cql:
+          label: CQL
+          meaning: Conservative Q-Learning
+        iql:
+          label: IQL
+          meaning: Implicit Q-Learning
+        awac:
+          label: AWAC/AWR
+          meaning: advantage-weighted actor-critic or regression (AWAC, AWR, CRR)
+        o2o:
+          label: Cal-QL/RLPD
+          meaning: offline-to-online RL algorithms such as Cal-QL, RLPD, PEX
+        tdmpc:
+          label: TD-MPC
+          meaning: TD-MPC or TD-MPC2
+        dreamer:
+          label: Dreamer
+          meaning: Dreamer (V1, V2, V3) or policy learning in imagination with a latent world model
+        mpc:
+          label: MPC/planning
+          meaning: model-predictive control or planning with a learned model (MPPI, CEM, MCTS)
+        bc:
+          label: BC
+          meaning: behaviour cloning / supervised imitation of actions
+        diffusion:
+          label: Diffusion policy
+          meaning: diffusion or flow-matching policies
+        dt:
+          label: DT/return-cond.
+          meaning: Decision Transformer or other return-/goal-conditioned sequence models
+        irl:
+          label: IRL/GAIL
+          meaning: inverse RL or adversarial imitation (GAIL, AIRL, MaxEnt IRL)
+        grpo:
+          label: RL FT of VLA/LLM
+          meaning: RL fine-tuning of a large pretrained VLA or LLM policy (GRPO, PPO on a foundation model)
+    environments:
+      question: Does the paper evaluate on {option}?
+      options:
+        dmc:
+          label: DMC
+          meaning: DeepMind Control Suite
+        atari:
+          label: Atari
+          meaning: Atari / Arcade Learning Environment
+        mujoco:
+          label: MuJoCo/Gym
+          meaning: MuJoCo / OpenAI Gym locomotion tasks (HalfCheetah, Hopper, Walker, Ant, Humanoid)
+        d4rl:
+          label: D4RL
+          meaning: D4RL (incl. AntMaze, Kitchen, Adroit datasets)
+        habitat:
+          label: Habitat
+          meaning: Habitat or other embodied navigation simulators
+        driving:
+          label: CARLA/driving
+          meaning: CARLA or other autonomous-driving simulators
+        minecraft:
+          label: Minecraft
+          meaning: Minecraft (MineRL, MineDojo)
+        procgen:
+          label: ProcGen
+          meaning: ProcGen or CoinRun
+        dmlab:
+          label: DMLab
+          meaning: DeepMind Lab
+        crafter:
+          label: Crafter/NetHack
+          meaning: Crafter or NetHack
+        minigrid:
+          label: MiniGrid/BabyAI
+          meaning: MiniGrid, BabyAI or other grid worlds
+        metaworld:
+          label: MW
+          meaning: Meta-World
+        kitchen:
+          label: Franka Kitchen
+          meaning: Franka Kitchen
+        adroit:
+          label: Adroit
+          meaning: Adroit or other dexterous-hand benchmarks (DexArt, DexMV)
+        maniskill:
+          label: ManiSkill
+          meaning: ManiSkill (1, 2, 3)
+        rlbench:
+          label: RLBench
+          meaning: RLBench
+        libero:
+          label: LIBERO
+          meaning: LIBERO
+        calvin:
+          label: CALVIN
+          meaning: CALVIN
+        simpler:
+          label: SIMPLER
+          meaning: SIMPLER (simulated evaluation of real-robot policies)
+        robosuite:
+          label: Robosuite/robomimic
+          meaning: Robosuite or robomimic
+        isaac:
+          label: Isaac Gym/Lab
+          meaning: Isaac Gym, Isaac Lab or Isaac Sim
+        cortexbench:
+          label: CortexBench
+          meaning: CortexBench
+        myosuite:
+          label: MyoSuite
+          meaning: MyoSuite
+        langtable:
+          label: Language-Table
+          meaning: Language-Table
+        real_manip:
+          label: Real robot
+          meaning: experiments on a real robot arm or hand (manipulation)
+        real_loco:
+          label: Real legged/nav.
+          meaning: experiments on a real legged robot, drone or mobile robot (locomotion or navigation)
+    pretrain_source:
+      question: Is the pretrained component (encoder, world model, reward model or policy) trained on {option}?
+      options:
+        imagenet:
+          label: ImageNet
+          meaning: ImageNet images
+        ego4d:
+          label: Ego4D
+          meaning: Ego4D egocentric videos
+        human_video:
+          label: Human video
+          meaning: other human or egocentric videos (EPIC-KITCHENS, Something-Something, HowTo100M)
+        web_video:
+          label: Internet video
+          meaning: internet / YouTube videos (e.g. game or driving videos from the web)
+        image_text:
+          label: Image-text/CLIP
+          meaning: image-text pairs or a CLIP-style model
+        vlm:
+          label: Pretrained VLM
+          meaning: a pretrained vision-language model (e.g. PaLI, LLaVA, Gemini, GPT-4V)
+        llm:
+          label: Pretrained LLM
+          meaning: a pretrained large language model
+        robot_data:
+          label: Large robot data
+          meaning: large multi-robot datasets (Open X-Embodiment, DROID, Bridge, RT-1 data)
+        demos:
+          label: Demonstrations
+          meaning: task demonstrations (teleoperation, expert or scripted demos)
+        offline_rl:
+          label: Offline RL data
+          meaning: offline RL datasets (D4RL, DQN Replay, RL Unplugged) or logged trajectories
+        preferences:
+          label: Preferences
+          meaning: human or AI preference / ranking labels
+        reward_free:
+          label: Reward-free data
+          meaning: reward-free self-collected interaction (unsupervised RL, exploration)
+        multitask_sim:
+          label: Multi-task sim. data
+          meaning: multi-task data collected in simulation
+        game_data:
+          label: Game data
+          meaning: gameplay recordings or game videos (Minecraft, Atari)
+    transfer:
+      question: 'Is the pretrained component transferred to the downstream task in this way: {option}?'
+      options:
+        frozen:
+          label: FE
+          meaning: the pretrained component is frozen and used as a fixed feature extractor or module
+        finetune:
+          label: FT
+          meaning: the pretrained component is fully fine-tuned on the downstream task
+        partial:
+          label: Partial FT/LoRA
+          meaning: only part of the component is fine-tuned (adapters, LoRA, early layers frozen, prompt tuning)
+        probe:
+          label: LP
+          meaning: a linear probe or small head is trained on top of frozen features
+        zeroshot:
+          label: ZS
+          meaning: the pretrained policy, model or reward is used zero-shot without further training
+        ptft:
+          label: PT+FT
+          meaning: a pretrained policy or value function is fine-tuned with RL or online interaction (incl. offline-to-online)
+        reward:
+          label: Reward for RL
+          meaning: the pretrained model provides rewards for RL (frozen or distilled)
+        imagination:
+          label: Imagination
+          meaning: a policy is learned inside the pretrained world model
+        prior:
+          label: Skill/prior init.
+          meaning: pretrained skills or behaviour priors initialise or regularise the downstream policy
+outputs:
+  latex_macros: ../../docs/PretrainRL/sections/A-search-counts.tex

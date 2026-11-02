@@ -1,0 +1,14 @@
+# Secrets: never commit API keys
+.env
+.envrc
+*.env
+
+# API caches, raw pages and downloaded papers (large, re-creatable)
+out/cache/
+out/raw/
+out/pdfs/
+out/fulltext/
+out/search.jsonl
+out/snowball.jsonl
+out/merged.jsonl
+# Keep: candidates.csv, logs, screening decisions and extraction answers (they document the review)
