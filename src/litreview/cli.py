@@ -16,6 +16,7 @@ Pipeline (run inside a project folder, i.e. one with a review.yaml):
   extract ...         prepare | jev | merge   (data extraction table)
   stats               counts, PRISMA flow diagram, LaTeX macros
   export bib|identifiers
+  cite ...            citation audit of a paper (run in the paper repo; see `litreview cite -h`)
 """
 
 from __future__ import annotations
@@ -124,8 +125,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--core", action="store_true", help="only the core set")
     p.add_argument("--human", action="store_true", help="only includes checked by a human")
 
+    from . import cite
+    cite.add_parser(sub)
+
     args = ap.parse_args(argv)
     load_env_file()
+    if args.cmd == "cite":
+        return cite.main(args)
     if args.cmd == "init":
         return init(args.directory, args.title, args.force)
     project = find_project(args.project)

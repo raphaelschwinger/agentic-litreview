@@ -28,7 +28,7 @@ seeds.bib ──► snowball ─┴► dedupe ─► prescreen ─► candidates
 Requires [uv](https://docs.astral.sh/uv/) and Python ≥ 3.10.
 
 ```bash
-uv tool install git+ssh://git@github.com/raphaelschwinger/agentic-litreview
+uv tool install git+https://github.com/raphaelschwinger/agentic-litreview
 litreview --help
 ```
 
@@ -164,6 +164,38 @@ important sections:
 - `screening.criteria`, `screening.include_test`, `categories`: the codes used in decision files.
 - `selection.venues`: `{label: {dblp: [prefixes], pattern: regex}}`.
 - `extraction.columns`: `{column: {question: "… {option} …", options: {key: {label, meaning}}}}`.
+
+## Citation audit of a paper
+
+`litreview cite` checks the references of a paper you are writing. It does not need a review
+project. Run it in the paper repository (the folder with `references.bib`; an optional
+`citeaudit.yaml` sets the `.tex` files, the output folder, the report path and the Zotero
+collection):
+
+```bash
+litreview cite all            # extract \cite sentences, resolve on S2, verify the bib, PDFs, judge batches, report
+litreview cite zotero-todo    # entries still to file in Zotero (your agent files them with the Zotero MCP,
+litreview cite zotero-record KEY ITEM [--pdf missing]   #   then records each one)
+# your agent: one subagent per citeaudit/judge/batch-NNN.md, following judge/INSTRUCTIONS.md
+litreview cite judge merge    # validate and keep the judgements
+litreview cite report         # notes/citation-audit.md
+```
+
+| Output (`citeaudit/`) | What it is |
+|---|---|
+| `citations.jsonl` | every citing sentence, with a `cid` = hash of key + sentence |
+| `resolved.json` | bib entry → Semantic Scholar record (arXiv/DOI id, then title match); software entries get a URL check |
+| `bib-report.md`, `bib-fixes.bib` | field-by-field differences to S2 (title, authors, year, venue, published version of a preprint, DOI) and proposed replacements from DBLP |
+| `fulltext.json`, `fulltext/`, `pdfs/` | arXiv or open-access PDFs and their text |
+| `zotero.json` | bib key → Zotero item |
+| `judgements.json` | per `cid`: verdict (`fits`/`partial`/`weak`/`wrong-source`), claim, rationale, evidence, contradictions with the paper (`none`/`acknowledged`/`unacknowledged`), alternatives |
+
+Everything is cached. A judgement is kept until its sentence or the cited paper's full text changes,
+so a re-run after an edit judges only the edited sentences. Alternatives must be S2 ids that
+`cite search`, `cite lookup` or `cite refs` returned, so the judging agent cannot invent papers.
+Requests share one rate limit across processes, so parallel agents can use the same key. The
+Semantic Scholar key comes from the nearest `.env` (`S2_API_KEY` or `SEMANTIC_SCHOLAR_API`; no
+other variable is read), else from `~/.config/litreview.env`.
 
 ## Limitations
 

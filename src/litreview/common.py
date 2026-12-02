@@ -41,6 +41,7 @@ class Client:
             self.session.headers.update(headers)
         self._last = 0.0
         self.api_key: str | None = None
+        self.max_attempts = 15
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     def _cache_path(self, method: str, url: str, params: dict | None, body) -> Path:
@@ -52,7 +53,7 @@ class Client:
         path = self._cache_path(method, url, params, body)
         if cache and path.exists():
             return json.loads(path.read_text())
-        for attempt in range(15):
+        for attempt in range(self.max_attempts):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
